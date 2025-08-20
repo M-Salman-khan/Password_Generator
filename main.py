@@ -2,7 +2,7 @@ from flask import Flask,request,jsonify,send_from_directory
 import random as rand
 import string
 app = Flask(__name__)
-
+ 
 @app.route('/')
 def home():
     return send_from_directory("template","index.html")
