@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+      integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <title>Document</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        padding-top: 50px;
+        width: 100dvw;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+      .pwdHeader {
+        display: flex;
+        align-items: center;
+      }
+      .generatedPWD,
+      .option {
+        background-color: rgb(30, 30, 30);
+        border: 1px solid rgb(20, 20, 20);
+        border-radius: 10px;
+        margin-top: 20px;
+        padding: 20px;
+      }
+      .pwdInput #pass {
+        border-radius: 10px;
+        padding: 10px;
+        font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande",
+          "Lucida Sans", Arial, sans-serif;
+        margin-top: 20px;
+        color: rgb(176, 176, 176);
+        border: 2px solid rgb(61, 61, 61);
+        display: flex;
+        justify-content: space-between;
+      }
+      .btn {
+        width: 100%;
+        margin-top: 10px;
+      }
+      .btn button {
+        width: 100%;
+        padding: 10px;
+        background-color: rgb(0, 174, 255);
+        border: none;
+        border-radius: 7px;
+        font-size: 1rem;
+        font-weight: 500;
+        color: rgb(218, 220, 221);
+      }
+      .btn button:hover {
+        cursor: pointer;
+        background-color: rgba(0, 179, 255, 0.816);
+      }
+      .caption {
+        color: gray;
+        font-size: 13px;
+        margin-top: 5px;
+      }
+      main {
+        width: 50%;
+        margin: 0 auto;
+      }
+      .sideHeading {
+        font-size: 20px;
+        font-weight: 550;
+      }
+      .pwdLength div {
+        display: flex;
+        justify-content: space-between;
+      }
+      input[type="range"] {
+        width: 100%;
+      }
+      .pwdLength {
+        margin: 20px 0;
+      }
+      .slider {
+        margin-top: 10px;
+      }
+      .pwdHeader i {
+        font-size: 28px;
+        color: rgb(0, 174, 255);
+        margin-right: 8px;
+      }
+      .generateHeader {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .generateHeader i {
+        color: rgb(0, 174, 255);
+      }
+      .mainHead {
+        color: rgb(0, 174, 255);
+      }
+      #clipboard {
+        cursor: pointer;
+      }
+      .headerCaption {
+        font-size: 16px;
+        color: rgb(127, 127, 127);
+        margin-top: 20px;
+        margin-bottom: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="pwdHeader">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h1 class="mainHead">Password Generator</h1>
+      </div>
+      <div>
+        <p class="headerCaption">
+          Generate secure password to protect your account
+        </p>
+      </div>
+    </header>
+    <main>
+      <div class="generatedPWD">
+        <div class="generateHeader">
+          <i class="fa-solid fa-shield-halved"></i>
+          <p class="sideHeading">Generated Password</p>
+        </div>
+        <div class="caption">Your secure password will appear below</div>
+        <div class="pwdInput">
+          <div id="pass">
+            <p id="pwd">Click generate to create a password</p>
+            <i
+              id="clipboard"
+              class="fa-solid fa-clone"
+              onclick="copyToClipboard()"
+            ></i>
+          </div>
+        </div>
+      </div>
+      <div class="option">
+        <div class="sideHeading">Options</div>
+        <div class="caption">Customize your password settings</div>
+        <div class="pwdLength">
+          <div class="sideCaptionHeader">
+            <p>Password length</p>
+            <p id="counter">8</p>
+          </div>
+          <div class="slider">
+            <input type="range" min="8" max="100" value="8" id="sliderVal" />
+          </div>
+        </div>
+        <div class="btn">
+          <button onclick="sendData()">Generate Password</button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      let counter = document.getElementById("counter");
+      let sliderVal = document.getElementById("sliderVal");
+      let currClipboardData = "";
+      sliderVal.addEventListener("input", function () {
+        counter.textContent = this.value;
+      });
+      function copyToClipboard() {
+        if (currClipboardData != "") {
+          navigator.clipboard
+            .writeText(currClipboardData)
+            .then(() => alert("Copy clipboard successfully !"))
+            .catch((err) => alert("Failed to copy to clipboard ", err));
+        } else alert("First generate password then copy");
+      }
+      function sendData() {
+        let pass = document.getElementById("pwd");
+        fetch("http://127.0.0.1:5000/get_password", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ length: sliderVal.value }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            pass.innerHTML = `${data}`;
+            currClipboardData = data;
+          })
+          .catch((err) => console.error(err));
+      }
+    </script>
+  </body>
+</html>
